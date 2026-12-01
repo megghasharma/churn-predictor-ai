@@ -1,0 +1,160 @@
+{
+  "selected_model": "Logistic Regression",
+  "selected_by": "highest 5-fold cross-validated ROC-AUC on the training split",
+  "test_size": 0.2,
+  "random_state": 42,
+  "sklearn_version": "1.9.1",
+  "feature_importance": [
+    {
+      "feature": "tenure_months",
+      "value": -0.8275,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "is_young",
+      "value": 0.7905,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "digital_engagement_score",
+      "value": -0.6246,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "complaints_last_6m",
+      "value": 0.5953,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "loyalty_member",
+      "value": -0.3347,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "satisfaction_avg",
+      "value": -0.3328,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "pricing_satisfaction",
+      "value": -0.2913,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "service_satisfaction",
+      "value": -0.1819,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "nps_score",
+      "value": -0.1303,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "age",
+      "value": 0.1094,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "monthly_spend_gbp",
+      "value": -0.105,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "gender_enc",
+      "value": 0.0717,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "spend_per_rental",
+      "value": 0.0564,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "low_engagement",
+      "value": -0.0323,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "high_complaints",
+      "value": 0.0314,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "tenure_bin_enc",
+      "value": 0.0251,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "region_enc",
+      "value": 0.0249,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "num_rentals_12m",
+      "value": 0.0197,
+      "kind": "standardised coefficient"
+    }
+  ],
+  "segments": {
+    "overall_rate": 0.172,
+    "n_customers": 2500,
+    "n_churned": 429,
+    "young": {
+      "label_in": "aged 18 to 25",
+      "label_out": "those aged 26 and over",
+      "rate_in": 0.298,
+      "rate_out": 0.117,
+      "n_in": 758,
+      "n_out": 1742
+    },
+    "low_engagement": {
+      "label_in": "with digital engagement below 0.2",
+      "label_out": "those at 0.2 or above",
+      "rate_in": 0.234,
+      "rate_out": 0.14,
+      "n_in": 833,
+      "n_out": 1667
+    },
+    "complaints": {
+      "label_in": "with 2 or more complaints in 6 months",
+      "label_out": "those with 0 or 1",
+      "rate_in": 0.308,
+      "rate_out": 0.138,
+      "n_in": 490,
+      "n_out": 2010
+    },
+    "non_loyal": {
+      "label_in": "who are not loyalty members",
+      "label_out": "loyalty members",
+      "rate_in": 0.218,
+      "rate_out": 0.142,
+      "n_in": 979,
+      "n_out": 1521
+    },
+    "low_pricing_sat": {
+      "label_in": "with pricing satisfaction below 5",
+      "label_out": "those at 5 or above",
+      "rate_in": 0.228,
+      "rate_out": 0.136,
+      "n_in": 970,
+      "n_out": 1530
+    },
+    "detractor": {
+      "label_in": "with an NPS score below -20",
+      "label_out": "those at -20 or above",
+      "rate_in": 0.195,
+      "rate_out": 0.157,
+      "n_in": 969,
+      "n_out": 1531
+    },
+    "new_customer": {
+      "label_in": "with 6 months or less of tenure",
+      "label_out": "those with longer tenure",
+      "rate_in": 0.226,
+      "rate_out": 0.145,
+      "n_in": 827,
+      "n_out": 1673
+    }
+  }
+}
