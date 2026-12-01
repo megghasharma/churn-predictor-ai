@@ -1,117 +1,127 @@
-# 🔮 AI-Powered Customer Churn Predictor
+# Customer Churn Predictor
 
-> 🌐 **[View Live Interactive Dashboard](https://megghasharma.github.io/churn-predictor-ai/)** — Explore the churn analysis, demographics, AI predictions & model performance
+> **[Interactive dashboard](https://megghasharma.github.io/churn-predictor-ai/)**: churn by segment, example predictions and model performance, all computed from the data in this repository.
 
+Predicts which customers of a UK car rental company are likely to leave, explains what drives the score, and suggests retention actions, using scikit-learn and the Anthropic Claude API.
 
-> Predicting and preventing customer churn using Machine Learning + Claude AI for automated retention strategy generation.
-
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)
-![Claude AI](https://img.shields.io/badge/Claude_AI-Powered-blueviolet)
+![Python](https://img.shields.io/badge/Python-3-blue)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-red)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
+![Claude API](https://img.shields.io/badge/Claude_API-Insights-blueviolet)
+![Licence](https://img.shields.io/badge/Licence-MIT-green)
 
-## 📌 Overview
+## Overview
 
-This project builds an end-to-end customer churn prediction system for a UK car rental company (modelled on Enterprise Mobility). It combines:
+- **Data:** 2,500 synthetic customers. The scenario follows my MSc consultancy project on customer retention for a car rental company, but every value is drawn at random by `data/generate_data.py` (fixed seed). No company data is used and nothing here describes a real business.
+- **Models:** logistic regression, random forest and gradient boosting, compared with 5-fold cross-validation and a held-out test set.
+- **Suggestions:** the Claude API turns a customer's profile, risk score and the dataset's segment churn rates into retention suggestions. Without an API key, simple rules do the same.
+- **App:** a Streamlit app with a dashboard, single-customer scoring, retention suggestions and model comparison.
 
-- **Machine Learning** — Logistic Regression, Random Forest, and Gradient Boosting classifiers trained on 2,500 customer records to predict churn risk (best model ROC-AUC 0.816)
-- **AI-Powered Insights** — Integrates the Anthropic Claude API to generate personalised, natural-language retention recommendations for at-risk customers
-- **Interactive Dashboard** — Streamlit app with regional churn heatmaps, demographic analysis, individual predictions, and AI-generated action plans
+## What the data shows
 
-## 🧠 Key Findings
+Overall churn is **17.2%** (429 of 2,500 customers).
 
-| Insight | Detail |
-|---------|--------|
-| **Age** | 18-25 year-olds show ~25% higher churn vs other groups |
-| **Digital Engagement** | Customers with engagement score < 0.20 are 3x more likely to churn |
-| **Pricing Satisfaction** | Scores below 5/10 are the #2 predictor of churn |
-| **Loyalty Members** | Churn at roughly half the rate of non-members |
-| **Complaints** | 2+ complaints in 6 months raises churn probability by ~40% |
+| Segment | Churn rate | Everyone else |
+|---------|-----------|---------------|
+| Aged 18 to 25 | 29.8% | 11.7% |
+| 2 or more complaints in 6 months | 30.8% | 13.8% |
+| Digital engagement below 0.2 | 23.4% | 14.0% |
+| Pricing satisfaction below 5 | 22.8% | 13.6% |
+| 6 months or less of tenure | 22.6% | 14.5% |
+| Not loyalty members | 21.8% | 14.2% |
+| NPS below -20 | 19.5% | 15.7% |
 
-## 🏗️ Architecture
+In the logistic regression, the largest standardised coefficients are tenure (longer tenure, lower risk), being aged 18 to 25, digital engagement, and number of complaints. These are associations in synthetic data, not measured effects of any action.
+
+## Model performance
+
+Test figures are on a held-out 20% of customers (500, of whom 86 churned). The deployed model is the one with the best cross-validated ROC-AUC on the training split.
+
+| Model | Test ROC-AUC | Test PR-AUC | CV ROC-AUC | Churners in top 20% by risk |
+|-------|-------------|-------------|------------|----------------------------|
+| **Logistic Regression (deployed)** | **0.816** | **0.438** | **0.816 ± 0.017** | **55.8%** |
+| Random Forest | 0.800 | 0.466 | 0.773 ± 0.011 | 55.8% |
+| Gradient Boosting | 0.793 | 0.473 | 0.752 ± 0.031 | 48.8% |
+
+At the default 0.5 threshold the logistic regression flags few customers (recall 20.9%), because churn is relatively rare. The model is more useful as a ranking: the 20% of test customers with the highest predicted risk include 55.8% of those who churned.
+
+## What the model can and cannot tell a manager
+
+The model ranks customers by churn risk. It does not say which action would keep a given customer. The segment churn rates describe who leaves, and the suggestions in the app are starting points to test (for example in a controlled trial), not predicted effects.
+
+## Project structure
 
 ```
 ├── data/
-│   ├── generate_data.py      # Synthetic data generator (2,500 records)
-│   └── customers.csv          # Generated dataset
+│   ├── generate_data.py        # Synthetic data generator (2,500 records)
+│   └── customers.csv           # Generated dataset
 ├── src/
-│   ├── train_model.py         # ML pipeline: preprocessing, training, evaluation
-│   ├── ai_insights.py         # Claude API integration for retention recommendations
-│   ├── app.py                 # Streamlit dashboard (4 pages)
-│   └── artifacts/             # Saved model, scaler, metrics
-├── notebooks/
-│   └── EDA.ipynb              # Exploratory data analysis
+│   ├── features.py             # Feature engineering shared by training and the app
+│   ├── train_model.py          # Training, evaluation and model selection
+│   ├── ai_insights.py          # Claude API suggestions with a rule-based fallback
+│   ├── app.py                  # Streamlit app (4 pages)
+│   └── artifacts/              # Saved model, metrics, feature list, segment statistics
+├── docs/
+│   ├── index.html              # Static dashboard (GitHub Pages)
+│   └── build_dashboard_data.py # Computes every figure shown on the dashboard
 ├── requirements.txt
 └── README.md
 ```
 
-## 🚀 Quick Start
+## Quick start
 
 ```bash
-# Clone and install
-git clone https://github.com/YOUR_USERNAME/churn-predictor-ai.git
+git clone https://github.com/megghasharma/churn-predictor-ai.git
 cd churn-predictor-ai
 pip install -r requirements.txt
 
-# Generate data and train model
+# Optional: regenerate the data and retrain (the results above come from these files)
 python data/generate_data.py
 python src/train_model.py
+python docs/build_dashboard_data.py
 
-# Launch dashboard
+# Launch the app
 streamlit run src/app.py
 ```
 
-### Enable AI-Powered Insights (Optional)
+`src/artifacts/model.pkl` is a pickled scikit-learn pipeline saved with scikit-learn 1.9.1, the version pinned in `requirements.txt`. If you use another version, retrain first.
+
+### Claude suggestions (optional)
 
 ```bash
 export ANTHROPIC_API_KEY=your_key_here
 ```
 
-Without an API key, the app falls back to a rule-based recommendation engine. With Claude AI enabled, recommendations are contextually richer and tailored to each customer's specific risk profile.
+The app uses `claude-opus-5-5` by default; set `CLAUDE_MODEL` to use another model. Responses are constrained to a JSON schema, and the prompt tells Claude to quote only figures given to it. Requests use the API's server-side fallback (beta): if the primary model's safety classifier declines a request, the API retries it on a fallback model. To turn this off, remove the `betas` and `fallbacks` arguments in `_call_claude` in `src/ai_insights.py`. If the call fails, the app shows the rule-based suggestions and says so.
 
-## 📊 Model Performance
+Example rule-based output for a 22-year-old customer with two complaints and low engagement, scored by the deployed model (`python src/ai_insights.py`):
 
-| Model | ROC-AUC | PR-AUC | CV Score |
-|-------|---------|--------|----------|
-| **Logistic Regression** | **0.816** | **0.438** | **0.816 ± 0.017** |
-| Random Forest | 0.800 | 0.466 | 0.773 ± 0.011 |
-| Gradient Boosting | 0.791 | 0.475 | 0.750 ± 0.033 |
-
-## 🤖 AI Integration
-
-The Claude API generates structured JSON responses containing:
-- **Risk summary** — plain-English explanation of why the customer is at risk
-- **3 ranked recommendations** — specific actions with rationale and expected impact
-- **Retention lift estimate** — projected improvement percentage
-
-Example output for a high-risk young customer:
 ```json
 {
-  "risk_summary": "This customer has a HIGH churn risk (78%). Primary drivers are young age (22), very low digital engagement (0.12), and poor pricing satisfaction (4/10).",
+  "risk_summary": "This customer has a HIGH churn risk (84% predicted probability, against 17.2% overall). Risk factors present: young age, repeat complaints, low digital engagement, no loyalty membership, low pricing satisfaction, a detractor NPS score and short tenure.",
   "recommendations": [
     {
-      "action": "Offer student/young driver discount with gamified loyalty tiers",
-      "rationale": "18-25 age group shows 25% higher churn driven by price sensitivity",
-      "expected_impact": "High"
+      "action": "Offer a young driver discount linked to loyalty tiers",
+      "rationale": "In the training data, customers aged 18 to 25 churned at 29.8%, against 11.7% for those aged 26 and over."
     }
   ],
-  "estimated_retention_lift_pct": 22
+  "source": "rules"
 }
 ```
 
-## 🛠️ Tech Stack
+(Shortened: the full output has three suggestions.)
 
-**Data & ML:** Python, Pandas, NumPy, scikit-learn
-**Visualisation:** Plotly, Streamlit
-**AI:** Anthropic Claude API (claude-sonnet-4-20250514)
-**Deployment:** Streamlit Cloud / Docker
+## Tech stack
 
-## 👩‍💻 Author
+**Data and ML:** Python, pandas, NumPy, scikit-learn
+**App and charts:** Streamlit, Plotly, Chart.js
+**AI:** Anthropic Claude API
 
-**Megha Sharma** — MSc Management (Business Analytics), Swansea University
+## Author
+
+**Megha Sharma**, MSc Management (Business Analytics), Swansea University
 - [LinkedIn](https://linkedin.com/in/megha-sharma-6a47861a9)
-- Built as part of portfolio demonstrating ML + AI integration for business analytics
 
-## 📄 Licence
+## Licence
 
-MIT
+MIT. See [LICENSE](LICENSE).

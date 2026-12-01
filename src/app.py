@@ -1,10 +1,10 @@
 """
-AI-Powered Customer Churn Prediction Dashboard
-================================================
-Interactive Streamlit application for predicting customer churn
-and generating AI-powered retention recommendations.
+Customer Churn Prediction Dashboard
+===================================
+Streamlit app for exploring the synthetic customer data, scoring a single
+customer with the trained model, and generating retention suggestions.
 
-Run: streamlit run src/app.py
+Run from the repository root: streamlit run src/app.py
 """
 
 import streamlit as st
@@ -14,32 +14,33 @@ import pickle
 import json
 import plotly.express as px
 import plotly.graph_objects as go
+import sys
 from pathlib import Path
 
-# Attempt to import AI module
-try:
-    from ai_insights import generate_ai_insights
-except ImportError:
-    from src.ai_insights import generate_ai_insights
+sys.path.insert(0, str(Path(__file__).parent))
+from ai_insights import generate_ai_insights  # noqa: E402
+from features import REGIONS, engineer  # noqa: E402
 
-# ── Page config ──
+# Page config
 st.set_page_config(page_title="Churn Predictor AI", page_icon="📊", layout="wide")
 
-# ── Load artifacts ──
+# Load artifacts
 @st.cache_resource
 def load_model():
     base = Path(__file__).parent / "artifacts"
     if not base.exists():
         base = Path("src/artifacts")
+    # model.pkl is a fitted scikit-learn estimator (a scaler + model pipeline
+    # for logistic regression); it takes the raw feature columns.
     with open(base / "model.pkl", "rb") as f:
         model = pickle.load(f)
-    with open(base / "scaler.pkl", "rb") as f:
-        scaler = pickle.load(f)
     with open(base / "features.json") as f:
         features = json.load(f)
     with open(base / "metrics.json") as f:
         metrics = json.load(f)
-    return model, scaler, features, metrics
+    with open(base / "model_info.json") as f:
+        info = json.load(f)
+    return model, features, metrics, info
 
 @st.cache_data
 def load_data():
@@ -48,19 +49,18 @@ def load_data():
             return pd.read_csv(p)
     return None
 
-model, scaler, feature_cols, metrics = load_model()
+model, feature_cols, metrics, model_info = load_model()
 df = load_data()
 
-# ── Sidebar ──
-st.sidebar.title("🔍 Navigation")
+# Sidebar
+st.sidebar.title("Navigation")
 page = st.sidebar.radio("Go to", ["Dashboard Overview", "Individual Prediction", "AI Retention Insights", "Model Performance"])
 
-# ══════════════════════════════════════════════════════
-# PAGE 1: DASHBOARD OVERVIEW
-# ══════════════════════════════════════════════════════
+# Page 1: dashboard overview
 if page == "Dashboard Overview":
-    st.title("📊 Customer Churn Analytics Dashboard")
-    st.markdown("Real-time churn risk analysis across the Enterprise Mobility UK customer base.")
+    st.title("Customer Churn Analytics Dashboard")
+    st.markdown("Churn patterns in a synthetic dataset of 2,500 UK car rental customers. "
+                "No real customer data is used.")
 
     if df is not None:
         churned = df["churned"].sum()
@@ -71,7 +71,7 @@ if page == "Dashboard Overview":
         c1.metric("Total Customers", f"{total:,}")
         c2.metric("Churned", f"{churned:,}", delta=f"{rate:.1%}", delta_color="inverse")
         c3.metric("Retained", f"{total - churned:,}")
-        c4.metric("Avg Tenure", f"{df['tenure_months'].mean():.0f} months")
+        c4.metric("Avg Tenure", f"{df['tenure_months'].mean():.1f} months")
 
         st.markdown("---")
         col1, col2 = st.columns(2)
@@ -83,7 +83,7 @@ if page == "Dashboard Overview":
             fig = px.bar(region_churn, x="Churn Rate", y="Region", orientation="h",
                          color="Churn Rate", color_continuous_scale="RdYlGn_r")
             fig.update_layout(height=400, margin=dict(l=0, r=0, t=10, b=0))
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
         with col2:
             st.subheader("Churn by Age Group")
@@ -94,7 +94,7 @@ if page == "Dashboard Overview":
             fig2 = px.bar(age_churn, x="Age Group", y="Churn Rate",
                           color="Churn Rate", color_continuous_scale="RdYlGn_r")
             fig2.update_layout(height=400, margin=dict(l=0, r=0, t=10, b=0))
-            st.plotly_chart(fig2, use_container_width=True)
+            st.plotly_chart(fig2, width="stretch")
 
         col3, col4 = st.columns(2)
 
@@ -105,7 +105,7 @@ if page == "Dashboard Overview":
                                 labels={"churned": "Churned", "digital_engagement_score": "Digital Engagement"},
                                 color_discrete_map={0: "#2ecc71", 1: "#e74c3c"})
             fig3.update_layout(height=350, margin=dict(l=0, r=0, t=10, b=0))
-            st.plotly_chart(fig3, use_container_width=True)
+            st.plotly_chart(fig3, width="stretch")
 
         with col4:
             st.subheader("Satisfaction vs Churn")
@@ -114,14 +114,12 @@ if page == "Dashboard Overview":
                           barmode="group", labels={"pricing_satisfaction": "Pricing Satisfaction (1-10)"},
                           color_discrete_map={0: "#2ecc71", 1: "#e74c3c"})
             fig4.update_layout(height=350, margin=dict(l=0, r=0, t=10, b=0))
-            st.plotly_chart(fig4, use_container_width=True)
+            st.plotly_chart(fig4, width="stretch")
 
 
-# ══════════════════════════════════════════════════════
-# PAGE 2: INDIVIDUAL PREDICTION
-# ══════════════════════════════════════════════════════
+# Page 2: individual prediction
 elif page == "Individual Prediction":
-    st.title("🎯 Individual Churn Prediction")
+    st.title("Individual Churn Prediction")
     st.markdown("Enter customer details to predict their churn risk.")
 
     with st.form("prediction_form"):
@@ -140,14 +138,11 @@ elif page == "Individual Prediction":
             nps = st.slider("NPS Score", -100, 100, 20)
             loyal = st.selectbox("Loyalty Member", ["Yes", "No"])
             complaints = st.number_input("Complaints (6 months)", 0, 10, 0)
-            region = st.selectbox("Region", ["London", "South East", "South West", "Midlands",
-                                              "North West", "North East", "Scotland", "Wales", "East Anglia"])
+            region = st.selectbox("Region", REGIONS)
 
-        submitted = st.form_submit_button("Predict Churn Risk", use_container_width=True)
+        submitted = st.form_submit_button("Predict Churn Risk", width="stretch")
 
     if submitted:
-        from sklearn.preprocessing import LabelEncoder
-        # Build feature vector matching training features
         profile = {
             "age": age, "gender": gender, "tenure_months": tenure,
             "monthly_spend_gbp": spend, "num_rentals_12m": rentals,
@@ -156,32 +151,8 @@ elif page == "Individual Prediction":
             "loyalty_member": 1 if loyal == "Yes" else 0,
             "complaints_last_6m": complaints, "region": region,
         }
-
-        # Engineered features
-        profile["spend_per_rental"] = spend / (rentals + 1)
-        profile["satisfaction_avg"] = (price_sat + svc_sat) / 2
-        profile["is_young"] = 1 if age < 26 else 0
-        profile["high_complaints"] = 1 if complaints >= 2 else 0
-        profile["low_engagement"] = 1 if digital < 0.2 else 0
-
-        # Encode
-        gender_map = {"Female": 0, "Male": 1, "Other": 2}
-        region_list = sorted(["London", "South East", "South West", "Midlands", "North West",
-                              "North East", "Scotland", "Wales", "East Anglia"])
-        region_map = {r: i for i, r in enumerate(region_list)}
-        tenure_bins = ["0-6m", "1-2y", "2-5y", "5y+", "6-12m"]
-        if tenure <= 6: tbin = "0-6m"
-        elif tenure <= 12: tbin = "6-12m"
-        elif tenure <= 24: tbin = "1-2y"
-        elif tenure <= 60: tbin = "2-5y"
-        else: tbin = "5y+"
-        tbin_map = {b: i for i, b in enumerate(sorted(tenure_bins))}
-
-        profile["gender_enc"] = gender_map.get(gender, 1)
-        profile["region_enc"] = region_map.get(region, 0)
-        profile["tenure_bin_enc"] = tbin_map.get(tbin, 0)
-
-        X_input = np.array([[profile[f] for f in feature_cols]])
+        # Same feature engineering as training (src/features.py)
+        X_input = engineer(pd.DataFrame([profile]))[feature_cols]
         prob = model.predict_proba(X_input)[0][1]
 
         st.markdown("---")
@@ -203,22 +174,23 @@ elif page == "Individual Prediction":
                            {"range": [40, 70], "color": "#fdebd0"},
                            {"range": [70, 100], "color": "#fadbd8"}]}))
             fig.update_layout(height=250, margin=dict(l=20, r=20, t=40, b=20))
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
         # Store in session for AI insights page
         st.session_state["last_profile"] = profile
         st.session_state["last_prob"] = prob
 
 
-# ══════════════════════════════════════════════════════
-# PAGE 3: AI RETENTION INSIGHTS
-# ══════════════════════════════════════════════════════
+# Page 3: AI retention insights
 elif page == "AI Retention Insights":
-    st.title("🤖 AI-Powered Retention Recommendations")
-    st.markdown("Powered by Claude AI — generates personalised retention strategies based on customer risk profile.")
+    st.title("Retention Insights")
+    st.markdown("Retention suggestions for the customer scored on the **Individual Prediction** page. "
+                "With `ANTHROPIC_API_KEY` set they come from Claude; otherwise from simple rules. "
+                "Figures quoted are churn rates in the synthetic training data: they show which customers "
+                "churn more, not what an action would change.")
 
     if "last_profile" not in st.session_state:
-        st.info("👈 Go to **Individual Prediction** first to generate a customer profile, then return here for AI recommendations.")
+        st.info("Go to **Individual Prediction** first to generate a customer profile, then return here for AI recommendations.")
     else:
         profile = st.session_state["last_profile"]
         prob = st.session_state["last_prob"]
@@ -226,43 +198,43 @@ elif page == "AI Retention Insights":
         st.markdown(f"**Customer Profile:** Age {profile['age']}, {profile['region']}, "
                     f"Tenure {profile['tenure_months']}m, Churn Prob: {prob:.1%}")
 
-        if st.button("🧠 Generate AI Insights", use_container_width=True):
+        if st.button("Generate AI Insights", width="stretch"):
             with st.spinner("Generating personalised retention strategy..."):
                 insights = generate_ai_insights(profile, prob)
 
-            st.success("Insights generated successfully!")
+            if insights.get("error"):
+                st.warning(insights["error"])
+            st.caption("Source: " + ("Claude API" if insights["source"] == "claude" else "rule-based fallback"))
 
-            st.subheader("📋 Risk Summary")
+            st.subheader("Risk Summary")
             st.write(insights["risk_summary"])
 
-            st.subheader("🎯 Retention Recommendations")
+            st.subheader("Retention Suggestions")
             for i, rec in enumerate(insights["recommendations"], 1):
-                with st.expander(f"Recommendation {i}: {rec['action']}", expanded=True):
+                with st.expander(f"Suggestion {i}: {rec['action']}", expanded=True):
                     st.write(f"**Rationale:** {rec['rationale']}")
-                    st.write(f"**Expected Impact:** {rec['expected_impact']}")
-
-            st.metric("Estimated Retention Lift",
-                      f"+{insights['estimated_retention_lift_pct']}%",
-                      help="Estimated improvement if all recommendations are implemented")
 
 
-# ══════════════════════════════════════════════════════
-# PAGE 4: MODEL PERFORMANCE
-# ══════════════════════════════════════════════════════
+# Page 4: model performance
 elif page == "Model Performance":
-    st.title("📈 Model Performance Comparison")
+    st.title("Model Performance Comparison")
+    selected = model_info["selected_model"]
+    st.markdown(f"Deployed model: **{selected}**, chosen by {model_info['selected_by']}. "
+                "Test figures are on a held-out 20% of customers (500, of whom 86 churned).")
 
     for name, m in metrics.items():
-        with st.expander(f"**{name}** — ROC-AUC: {m['roc_auc']:.4f}", expanded=(name == max(metrics, key=lambda k: metrics[k]["roc_auc"]))):
-            c1, c2, c3 = st.columns(3)
-            c1.metric("ROC-AUC", f"{m['roc_auc']:.4f}")
-            c2.metric("PR-AUC", f"{m['pr_auc']:.4f}")
-            c3.metric("CV Score", f"{m['cv_mean']:.4f} ± {m['cv_std']:.4f}")
+        label = f"**{name}**: test ROC-AUC {m['roc_auc']:.4f}" + (" (deployed)" if name == selected else "")
+        with st.expander(label, expanded=(name == selected)):
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Test ROC-AUC", f"{m['roc_auc']:.4f}")
+            c2.metric("Test PR-AUC", f"{m['pr_auc']:.4f}")
+            c3.metric("CV ROC-AUC", f"{m['cv_mean']:.4f} ± {m['cv_std']:.4f}")
+            c4.metric("Churners in top 20% by risk", f"{m['top20_capture']:.1%}")
 
             if "report" in m:
                 st.markdown("**Classification Report:**")
                 report_df = pd.DataFrame(m["report"]).T
-                st.dataframe(report_df.round(3), use_container_width=True)
+                st.dataframe(report_df.round(3), width="stretch")
 
             if "confusion" in m:
                 cm = np.array(m["confusion"])
@@ -270,9 +242,9 @@ elif page == "Model Performance":
                                 x=["Retained", "Churned"], y=["Retained", "Churned"],
                                 color_continuous_scale="Blues")
                 fig.update_layout(height=300, margin=dict(l=0, r=0, t=10, b=0))
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
 
-# ── Footer ──
+# Footer
 st.sidebar.markdown("---")
 st.sidebar.markdown("Built by **Megha Sharma**")
-st.sidebar.markdown("MSc Business Analytics | Swansea University")
+st.sidebar.markdown("MSc Management (Business Analytics), Swansea University")

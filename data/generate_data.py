@@ -1,4 +1,7 @@
-"""Generate synthetic customer churn dataset (2,500 records, ~30% churn)."""
+"""Generate the synthetic customer churn dataset (2,500 records, about 17% churn).
+
+All values are random draws with a fixed seed; no real customer data is used.
+"""
 import pandas as pd, numpy as np, pathlib
 
 def main():
@@ -22,7 +25,8 @@ def main():
         ["London","South East","South West","Midlands","North West","North East","Scotland","Wales","East Anglia"],
         N, p=[.22,.14,.10,.13,.12,.08,.09,.05,.07])
 
-    # Tuned for ~28% churn with strong predictive signal
+    # Churn probability rises with youth, complaints and low engagement,
+    # and falls with tenure, loyalty and satisfaction (about 17% churn overall)
     logit = (
         1.0
         + 1.5 * (age < 26).astype(float)
@@ -38,7 +42,7 @@ def main():
     churned = (np.random.rand(N) < 1/(1+np.exp(-logit))).astype(int)
 
     df = pd.DataFrame(dict(
-        customer_id=[f"EM-{i:05d}" for i in range(1, N+1)],
+        customer_id=[f"CUST-{i:05d}" for i in range(1, N+1)],
         age=age, gender=gender, tenure_months=tenure, monthly_spend_gbp=spend,
         num_rentals_12m=rentals, digital_engagement_score=digital,
         pricing_satisfaction=price_sat, service_satisfaction=svc_sat,

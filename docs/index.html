@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Churn Predictor — Dashboard</title>
+<title>Churn Predictor Dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="dashboard_data.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -195,7 +196,31 @@
   }
   .footer a { color: var(--accent-cyan); text-decoration: none; }
 
+  .notice { margin-bottom: 24px; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(245,158,11,0.3); background: var(--accent-amber-dim); color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+  .notice b { color: var(--accent-amber); }
+  .notice code, .chart-sub code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .profile-item { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .profile-item .k { font-size: 11px; color: var(--text-muted); }
+  .profile-item .v { font-size: 14px; font-family: 'JetBrains Mono', monospace; }
+  .outcome { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .outcome div { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); }
+  .outcome b { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: var(--text-primary); display: block; }
+  .cm { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; max-width: 360px; font-size: 13px; }
+  .cm div { padding: 10px; text-align: center; border-radius: 6px; }
+  .cm .h { color: var(--text-muted); font-size: 11px; }
+  .cm .c { background: rgba(6,182,212,0.08); font-family: 'JetBrains Mono', monospace; font-size: 16px; }
+  .table-wrap { overflow-x: auto; }
+  .chart-grid > * { min-width: 0; }
+  .chart-box { position: relative; height: 300px; }
+  .chart-card canvas { height: 100% !important; }
+
   @media (max-width: 768px) {
+    .dashboard { padding: 24px 16px; }
+    .header p { margin-left: 0; }
+    .nav-tabs { width: auto; max-width: 100%; overflow-x: auto; }
+    .nav-tab { white-space: nowrap; }
+    .header h1 { font-size: 22px; }
     .chart-grid { grid-template-columns: 1fr; }
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .heatmap-grid { grid-template-columns: repeat(3, 1fr); }
@@ -211,192 +236,120 @@
 
 <script type="text/babel">
 const { useState, useEffect, useRef } = React;
+const D = window.DASHBOARD_DATA;
+const O = D.overview;
+Chart.defaults.animation = false;
+const AX = { grid: { color: 'rgba(30,41,59,0.6)' }, ticks: { color: '#94a3b8' } };
+const pct = v => v + '%';
 
-const KPI_DATA = [
-  { label: 'Total Customers', value: '2,500', sub: 'UK car rental dataset', icon: '👥', color: '#06b6d4' },
-  { label: 'Churn Rate', value: '18.4%', sub: '460 at-risk customers', icon: '📉', color: '#f43f5e' },
-  { label: 'Best ROC-AUC', value: '0.816', sub: 'Logistic Regression', icon: '🎯', color: '#10b981' },
-  { label: 'Retention Lift', value: '+22%', sub: 'AI-recommended avg', icon: '🚀', color: '#8b5cf6' },
-];
-
-const CHURN_BY_AGE = {
-  labels: ['18-25', '26-35', '36-45', '46-55', '56-65', '65+'],
-  churned: [31, 22, 16, 14, 12, 10],
-  retained: [69, 78, 84, 86, 88, 90],
-};
-
-const CHURN_FACTORS = {
-  labels: ['Digital Engagement', 'Pricing Satisfaction', 'Complaints (2+)', 'Non-Loyalty', 'Age (18-25)', 'Contract Length'],
-  values: [0.32, 0.28, 0.18, 0.12, 0.06, 0.04],
-};
-
-const MONTHLY_TREND = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  churn_rate: [16.2, 17.1, 18.8, 19.5, 20.1, 18.4, 17.8, 16.9, 17.5, 18.2, 19.0, 18.4],
-};
-
-const MODELS = [
-  { name: 'Logistic Regression', roc: 0.816, pr: 0.438, cv: '0.816 ± 0.017', best: true },
-  { name: 'Random Forest', roc: 0.800, pr: 0.466, cv: '0.773 ± 0.011', best: false },
-  { name: 'Gradient Boosting', roc: 0.791, pr: 0.475, cv: '0.750 ± 0.033', best: false },
-];
-
-const REGIONS = [
-  { name: 'London', rate: 22 }, { name: 'Manchester', rate: 19 }, { name: 'Birmingham', rate: 17 },
-  { name: 'Leeds', rate: 15 }, { name: 'Edinburgh', rate: 21 }, { name: 'Bristol', rate: 14 },
-  { name: 'Liverpool', rate: 20 }, { name: 'Glasgow', rate: 18 }, { name: 'Cardiff', rate: 13 },
-  { name: 'Newcastle', rate: 16 }, { name: 'Sheffield', rate: 15 }, { name: 'Nottingham', rate: 17 },
-];
-
-const CUSTOMERS = [
-  {
-    id: 'C-1042', name: 'James W.', age: 22, risk: 'high', prob: 78,
-    engagement: 0.12, pricing: 4, loyalty: false, complaints: 3,
-    summary: 'HIGH churn risk (78%). Primary drivers: young age (22), very low digital engagement (0.12), poor pricing satisfaction (4/10). 3 complaints in 6 months, no loyalty membership. Immediate intervention critical.',
-    recs: [
-      { action: 'Offer student/young driver discount with gamified loyalty tiers', rationale: '18-25 age group shows 25% higher churn driven by price sensitivity', impact: 'High' },
-      { action: 'Assign dedicated account manager for complaint resolution', rationale: '3 complaints in 6 months indicates unresolved service issues', impact: 'High' },
-      { action: 'Push mobile app engagement with reward points per booking', rationale: 'Digital engagement score of 0.12 is critically low', impact: 'Medium' },
-    ],
-    lift: 22
-  },
-  {
-    id: 'C-2187', name: 'Sarah K.', age: 34, risk: 'medium', prob: 45,
-    engagement: 0.38, pricing: 6, loyalty: true, complaints: 1,
-    summary: 'MODERATE churn risk (45%). Loyalty membership provides some retention, but below-average digital engagement (0.38) and mediocre pricing satisfaction (6/10) suggest growing disengagement.',
-    recs: [
-      { action: 'Personalised pricing offer based on booking history', rationale: 'Pricing satisfaction at 6/10 indicates value perception gap', impact: 'Medium' },
-      { action: 'Loyalty tier upgrade with exclusive vehicle access', rationale: 'Existing member — tier advancement reinforces commitment', impact: 'Medium' },
-      { action: 'Monthly engagement email with usage insights and savings report', rationale: 'Digital engagement trending down', impact: 'Low' },
-    ],
-    lift: 14
-  },
-  {
-    id: 'C-0893', name: 'Robert M.', age: 51, risk: 'low', prob: 12,
-    engagement: 0.82, pricing: 8, loyalty: true, complaints: 0,
-    summary: 'LOW churn risk (12%). Strong digital engagement (0.82), high pricing satisfaction (8/10), active loyalty member with zero complaints. Model customer — focus on upselling.',
-    recs: [
-      { action: 'Premium vehicle upgrade offer for next booking', rationale: 'High satisfaction and engagement make upselling likely to succeed', impact: 'Medium' },
-      { action: 'Referral programme invitation with mutual rewards', rationale: 'Satisfied customers are 3x more likely to refer', impact: 'High' },
-      { action: 'VIP early access to new vehicle models', rationale: 'Reinforce exclusivity and loyalty status', impact: 'Low' },
-    ],
-    lift: 5
-  },
-];
-
-const ENGAGEMENT_SCATTER = Array.from({ length: 60 }, (_, i) => ({
-  x: Math.random() * 1,
-  y: Math.random() * 100,
-  churned: Math.random() < (1 - Math.random() * 0.8) * 0.3,
-}));
-
-function ChartCanvas({ id, config, height = 280 }) {
-  const canvasRef = useRef(null);
-  const chartRef = useRef(null);
+function ChartBox({ config, height }) {
+  const ref = useRef(null);
   useEffect(() => {
-    if (chartRef.current) chartRef.current.destroy();
-    const ctx = canvasRef.current.getContext('2d');
-    chartRef.current = new Chart(ctx, config);
-    return () => { if (chartRef.current) chartRef.current.destroy(); };
+    const chart = new Chart(ref.current.getContext('2d'), config);
+    return () => chart.destroy();
   }, [config]);
-  return React.createElement('canvas', { ref: canvasRef, style: { width: '100%', height: height + 'px' } });
+  return <div className="chart-box" style={{ height: (height || 300) + 'px' }}><canvas ref={ref} /></div>;
 }
 
-const TABS = ['Overview', 'Demographics', 'AI Predictions', 'Model Performance'];
+const TABS = ['Overview', 'Segments', 'Example predictions', 'Model performance'];
 
 function App() {
   const [tab, setTab] = useState(0);
-  const [selectedCustomer, setSelectedCustomer] = useState(0);
-  const customer = CUSTOMERS[selectedCustomer];
-  return React.createElement('div', { className: 'dashboard' },
-    React.createElement('div', { className: 'header' },
-      React.createElement('div', { className: 'header-top' },
-        React.createElement('div', { className: 'header-icon' }, '🔮'),
-        React.createElement('h1', null, 'AI Churn Predictor',
-          React.createElement('span', { className: 'header-badge' },
-            React.createElement('span', { className: 'dot' }), ' Live Dashboard'
-          )
-        )
-      ),
-      React.createElement('p', null, 'ML pipeline (ROC-AUC 0.816) + Claude AI retention strategies — UK car rental, 2,500 customers')
-    ),
-    React.createElement('div', { className: 'nav-tabs' },
-      TABS.map(function(t, i) {
-        return React.createElement('button', { key: t, className: 'nav-tab ' + (tab === i ? 'active' : ''), onClick: function() { setTab(i); } }, t);
-      })
-    ),
-    tab === 0 && React.createElement(OverviewTab, null),
-    tab === 1 && React.createElement(DemographicsTab, null),
-    tab === 2 && React.createElement(AIPredictionsTab, { customer: customer, selectedCustomer: selectedCustomer, setSelectedCustomer: setSelectedCustomer }),
-    tab === 3 && React.createElement(ModelTab, null),
-    React.createElement('div', { className: 'footer' },
-      'Built by ', React.createElement('a', { href: 'https://github.com/megghasharma', target: '_blank' }, 'Megha Sharma'),
-      ' — MSc Business Analytics, Swansea University · Powered by Python, scikit-learn & Claude API'
-    )
+  return (
+    <div className="dashboard">
+      <div className="header">
+        <div className="header-top">
+          <div className="header-icon">🔮</div>
+          <h1>Churn Predictor <span className="header-badge">Synthetic data</span></h1>
+        </div>
+        <p>Logistic regression churn model (test ROC-AUC {O.test_roc_auc}) with retention suggestions, on 2,500 synthetic UK car rental customers</p>
+      </div>
+      <div className="notice"><b>About this page.</b> A static dashboard. Every figure is computed from <code>data/customers.csv</code> (synthetic data from <code>data/generate_data.py</code>) and the training code by <code>docs/build_dashboard_data.py</code>. Churn rates by segment describe the data; they are associations, not the effect of any retention action.</div>
+      <div className="nav-tabs">{TABS.map((t, i) => <button key={t} className={'nav-tab ' + (tab === i ? 'active' : '')} onClick={() => setTab(i)}>{t}</button>)}</div>
+      {tab === 0 && <OverviewTab />}
+      {tab === 1 && <SegmentsTab />}
+      {tab === 2 && <ExamplesTab />}
+      {tab === 3 && <ModelTab />}
+      <div className="footer">Built by <a href="https://github.com/megghasharma" target="_blank" rel="noopener">Megha Sharma</a>, MSc Management (Business Analytics), Swansea University · Python, scikit-learn, Streamlit, Claude API · <a href="https://github.com/megghasharma/churn-predictor-ai" target="_blank" rel="noopener">Source code</a></div>
+    </div>
   );
 }
 
 function OverviewTab() {
-  const trendConfig = { type: 'line', data: { labels: MONTHLY_TREND.labels, datasets: [{ label: 'Churn Rate %', data: MONTHLY_TREND.churn_rate, borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.08)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#f43f5e', borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(30,41,59,0.5)' }, ticks: { color: '#64748b' } }, y: { grid: { color: 'rgba(30,41,59,0.5)' }, ticks: { color: '#64748b', callback: function(v) { return v + '%'; } }, min: 14, max: 22 } } } };
-  const factorsConfig = { type: 'bar', data: { labels: CHURN_FACTORS.labels, datasets: [{ label: 'Feature Importance', data: CHURN_FACTORS.values, backgroundColor: ['#06b6d4', '#8b5cf6', '#f43f5e', '#f59e0b', '#10b981', '#64748b'], borderRadius: 6, barThickness: 32 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(30,41,59,0.5)' }, ticks: { color: '#64748b' } }, y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 12 } } } } } };
-  return React.createElement(React.Fragment, null,
-    React.createElement('div', { className: 'kpi-grid' }, KPI_DATA.map(function(k, i) { return React.createElement('div', { className: 'kpi-card', key: i }, React.createElement('div', { className: 'kpi-label' }, k.label), React.createElement('div', { className: 'kpi-value', style: { color: k.color } }, k.value), React.createElement('div', { className: 'kpi-sub' }, k.sub), React.createElement('div', { className: 'kpi-icon' }, k.icon)); })),
-    React.createElement('div', { className: 'chart-grid' },
-      React.createElement('div', { className: 'chart-card' }, React.createElement('h3', null, 'Monthly Churn Trend'), React.createElement('div', { className: 'chart-sub' }, '12-month rolling churn rate (%)'), React.createElement(ChartCanvas, { id: 'trend', config: trendConfig })),
-      React.createElement('div', { className: 'chart-card' }, React.createElement('h3', null, 'Top Churn Drivers'), React.createElement('div', { className: 'chart-sub' }, 'Feature importance from ML model'), React.createElement(ChartCanvas, { id: 'factors', config: factorsConfig }))
-    )
-  );
+  const kpis = [
+    { label: 'Customers', value: O.customers.toLocaleString('en-GB'), sub: 'Synthetic UK car rental data', color: '#06b6d4' },
+    { label: 'Churn rate', value: pct(O.churn_rate), sub: O.churned + ' customers churned', color: '#f43f5e' },
+    { label: 'Test ROC-AUC', value: O.test_roc_auc.toFixed(3), sub: O.selected_model + ', ' + O.test_n + ' held-out customers', color: '#10b981' },
+    { label: 'Top 20% by risk', value: pct(O.top20_capture), sub: 'of churners in the test set', color: '#8b5cf6' },
+  ];
+  const segs = D.segments;
+  const segConfig = { type: 'bar', data: { labels: segs.map(s => s.label_in.replace(/^(with|who are) /, '')), datasets: [
+      { label: 'Customers in the segment', data: segs.map(s => s.rate_in), backgroundColor: '#f43f5e', borderRadius: 4 },
+      { label: 'Everyone else', data: segs.map(s => s.rate_out), backgroundColor: '#475569', borderRadius: 4 } ] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.raw + '%' } } },
+      scales: { x: { ...AX, beginAtZero: true, ticks: { color: '#94a3b8', callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { color: '#94a3b8' } } } } };
+  const co = D.coefficients;
+  const coefConfig = { type: 'bar', data: { labels: co.map(c => c.feature), datasets: [{ label: 'Coefficient', data: co.map(c => c.value), backgroundColor: co.map(c => c.value > 0 ? '#f43f5e' : '#10b981'), borderRadius: 4 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: AX, y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } } } } } };
+  return (<>
+    <div className="kpi-grid">{kpis.map((k, i) => <div className="kpi-card" key={i}><div className="kpi-label">{k.label}</div><div className="kpi-value" style={{ color: k.color }}>{k.value}</div><div className="kpi-sub">{k.sub}</div></div>)}</div>
+    <div className="chart-grid">
+      <div className="chart-card"><h3>Churn rate by segment</h3><div className="chart-sub">Share of customers who churned, in the segment against everyone else</div><ChartBox config={segConfig} height={340} /></div>
+      <div className="chart-card"><h3>What the model weighs most</h3><div className="chart-sub">Logistic regression coefficients on standardised features. Red raises predicted risk, green lowers it. Related features (such as the satisfaction scores and their average) share weight, so read them together.</div><ChartBox config={coefConfig} height={340} /></div>
+    </div>
+  </>);
 }
 
-function DemographicsTab() {
-  const ageConfig = { type: 'bar', data: { labels: CHURN_BY_AGE.labels, datasets: [{ label: 'Churned %', data: CHURN_BY_AGE.churned, backgroundColor: '#f43f5e', borderRadius: 6, barThickness: 28 }, { label: 'Retained %', data: CHURN_BY_AGE.retained, backgroundColor: '#10b981', borderRadius: 6, barThickness: 28 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: '#94a3b8' } }, y: { stacked: true, grid: { color: 'rgba(30,41,59,0.5)' }, ticks: { color: '#64748b', callback: function(v) { return v + '%'; } } } } } };
-  function getHeatColor(rate) { if (rate >= 20) return 'rgba(244,63,94,0.7)'; if (rate >= 17) return 'rgba(244,63,94,0.4)'; if (rate >= 15) return 'rgba(245,158,11,0.4)'; return 'rgba(16,185,129,0.3)'; }
-  return React.createElement('div', { className: 'chart-grid' },
-    React.createElement('div', { className: 'chart-card' }, React.createElement('h3', null, 'Churn Rate by Age Group'), React.createElement('div', { className: 'chart-sub' }, '18-25 year-olds show ~25% higher churn'), React.createElement(ChartCanvas, { id: 'age', config: ageConfig })),
-    React.createElement('div', { className: 'chart-card' }, React.createElement('h3', null, 'Regional Churn Heatmap'), React.createElement('div', { className: 'chart-sub' }, 'Churn rate (%) by UK region'), React.createElement('div', { className: 'heatmap-grid' }, REGIONS.map(function(r, i) { return React.createElement('div', { key: i }, React.createElement('div', { className: 'heatmap-cell', style: { background: getHeatColor(r.rate), color: '#fff' } }, r.rate + '%'), React.createElement('div', { className: 'heatmap-label' }, r.name)); })))
-  );
+function SegmentsTab() {
+  const ageConfig = { type: 'bar', data: { labels: D.age.map(a => a.label), datasets: [{ label: 'Churn rate', data: D.age.map(a => a.rate), backgroundColor: D.age.map(a => a.rate > O.churn_rate ? '#f43f5e' : '#06b6d4'), borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '% of ' + D.age[c.dataIndex].n + ' customers' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#94a3b8' } }, y: { ...AX, beginAtZero: true, ticks: { color: '#94a3b8', callback: v => v + '%' } } } } };
+  const regConfig = { type: 'bar', data: { labels: D.regions.map(r => r.label), datasets: [{ label: 'Churn rate', data: D.regions.map(r => r.rate), backgroundColor: D.regions.map(r => r.rate > O.churn_rate ? '#f43f5e' : '#06b6d4'), borderRadius: 4 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '% of ' + D.regions[c.dataIndex].n + ' customers' } } }, scales: { x: { ...AX, beginAtZero: true, ticks: { color: '#94a3b8', callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { color: '#94a3b8' } } } } };
+  return (<div className="chart-grid">
+    <div className="chart-card"><h3>Churn rate by age group</h3><div className="chart-sub">Red bars are above the overall rate of {O.churn_rate}%</div><ChartBox config={ageConfig} /></div>
+    <div className="chart-card"><h3>Churn rate by region</h3><div className="chart-sub">Region is not part of how the synthetic churn was generated, so these gaps are noise</div><ChartBox config={regConfig} /></div>
+  </div>);
 }
 
-function AIPredictionsTab(props) {
-  var customer = props.customer, selectedCustomer = props.selectedCustomer, setSelectedCustomer = props.setSelectedCustomer;
-  return React.createElement('div', { className: 'ai-section' },
-    React.createElement('div', { className: 'ai-card' },
-      React.createElement('h3', null, '🤖 Claude AI — Retention Strategy Generator'),
-      React.createElement('div', { className: 'customer-selector' }, CUSTOMERS.map(function(c, i) {
-        return React.createElement('button', { key: i, className: 'customer-btn ' + (c.risk === 'high' ? 'high-risk ' : '') + (selectedCustomer === i ? 'active' : ''), onClick: function() { setSelectedCustomer(i); } }, c.id + ' · ' + c.name + ' · ' + c.risk + ' (' + c.prob + '%)');
-      })),
-      React.createElement('div', { className: 'ai-response' },
-        React.createElement('div', { style: { fontSize: 11, color: 'var(--accent-cyan)', fontWeight: 600, marginBottom: 8, fontFamily: 'JetBrains Mono' } }, '✦ CLAUDE AI ANALYSIS'),
-        React.createElement('div', { className: 'risk-summary' }, customer.summary),
-        React.createElement('div', { style: { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 10 } }, 'RECOMMENDED ACTIONS'),
-        React.createElement('div', { className: 'rec-list' }, customer.recs.map(function(r, i) {
-          return React.createElement('div', { className: 'rec-item', key: i },
-            React.createElement('div', { className: 'rec-num' }, i + 1),
-            React.createElement('div', { className: 'rec-content' },
-              React.createElement('h4', null, r.action),
-              React.createElement('p', null, r.rationale),
-              React.createElement('span', { className: 'rec-impact' }, 'Expected Impact: ' + r.impact)
-            )
-          );
-        })),
-        React.createElement('div', { className: 'retention-lift' },
-          React.createElement('div', { className: 'lift-value' }, '+' + customer.lift + '%'),
-          React.createElement('div', { className: 'lift-label' }, 'Estimated Retention Lift')
-        )
-      )
-    )
-  );
+function ExamplesTab() {
+  const [i, setI] = useState(0);
+  const e = D.examples[i];
+  const p = e.profile;
+  const fields = [['Age', p.age], ['Tenure', p.tenure_months + ' months'], ['Monthly spend', '£' + p.monthly_spend_gbp.toFixed(2)], ['Rentals (12m)', p.num_rentals_12m], ['Digital engagement', p.digital_engagement_score.toFixed(3)], ['Pricing satisfaction', p.pricing_satisfaction + '/10'], ['Service satisfaction', p.service_satisfaction + '/10'], ['NPS', p.nps_score], ['Loyalty member', p.loyalty_member ? 'Yes' : 'No'], ['Complaints (6m)', p.complaints_last_6m], ['Region', p.region]];
+  return (<div className="ai-section"><div className="ai-card">
+    <h3>Example predictions</h3>
+    <div className="chart-sub" style={{ marginBottom: 14, fontSize: 13, color: 'var(--text-secondary)' }}>Three real customers from the held-out test set, scored by the deployed model. The suggestions come from the rule-based fallback in <code>src/ai_insights.py</code>; the Streamlit app asks Claude instead when an API key is set.</div>
+    <div className="customer-selector">{D.examples.map((c, j) => <button key={c.id} className={'customer-btn ' + (c.risk === 'HIGH' ? 'high-risk ' : '') + (i === j ? 'active' : '')} onClick={() => setI(j)}>{c.id} · {c.risk} ({c.prob}%)</button>)}</div>
+    <div className="ai-response">
+      <div className="outcome"><div><b>{e.prob}%</b>Predicted churn probability</div><div><b>{e.risk}</b>Risk level</div><div><b>{e.actual}</b>What happened in the data</div></div>
+      <div className="profile-grid">{fields.map(([k, v]) => <div className="profile-item" key={k}><div className="k">{k}</div><div className="v">{v}</div></div>)}</div>
+      <div className="risk-summary">{e.insights.risk_summary}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 10 }}>SUGGESTED ACTIONS</div>
+      <div className="rec-list">{e.insights.recommendations.map((r, j) => <div className="rec-item" key={j}><div className="rec-num">{j + 1}</div><div className="rec-content"><h4>{r.action}</h4><p>{r.rationale}</p></div></div>)}</div>
+    </div>
+  </div></div>);
 }
 
 function ModelTab() {
-  const rocConfig = { type: 'line', data: { labels: Array.from({ length: 11 }, function(_, i) { return (i / 10).toFixed(1); }), datasets: [{ label: 'Logistic Regression (0.816)', data: [0, 0.35, 0.55, 0.68, 0.76, 0.82, 0.87, 0.91, 0.95, 0.98, 1.0], borderColor: '#06b6d4', backgroundColor: 'rgba(6,182,212,0.1)', fill: true, tension: 0.4, borderWidth: 2 }, { label: 'Random Forest (0.800)', data: [0, 0.30, 0.50, 0.64, 0.73, 0.79, 0.84, 0.89, 0.93, 0.97, 1.0], borderColor: '#8b5cf6', fill: false, tension: 0.4, borderWidth: 2, borderDash: [5, 5] }, { label: 'Random (0.5)', data: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], borderColor: '#475569', fill: false, borderWidth: 1, borderDash: [8, 4] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } }, scales: { x: { title: { display: true, text: 'False Positive Rate', color: '#64748b' }, grid: { color: 'rgba(30,41,59,0.5)' }, ticks: { color: '#64748b' } }, y: { title: { display: true, text: 'True Positive Rate', color: '#64748b' }, grid: { color: 'rgba(30,41,59,0.5)' }, ticks: { color: '#64748b' } } } } };
-  return React.createElement('div', { className: 'chart-grid' },
-    React.createElement('div', { className: 'chart-card' }, React.createElement('h3', null, 'ROC Curves — Model Comparison'), React.createElement('div', { className: 'chart-sub' }, 'Area Under Curve for all 3 classifiers'), React.createElement(ChartCanvas, { id: 'roc', config: rocConfig })),
-    React.createElement('div', { className: 'chart-card' }, React.createElement('h3', null, 'Model Performance Summary'), React.createElement('div', { className: 'chart-sub' }, 'Cross-validated metrics'), React.createElement('table', { className: 'model-table' }, React.createElement('thead', null, React.createElement('tr', null, React.createElement('th', null, 'Model'), React.createElement('th', null, 'ROC-AUC'), React.createElement('th', null, 'PR-AUC'), React.createElement('th', null, 'CV Score'))), React.createElement('tbody', null, MODELS.map(function(m, i) { return React.createElement('tr', { key: i }, React.createElement('td', { className: m.best ? 'best' : '' }, m.name + (m.best ? ' ★' : '')), React.createElement('td', { className: m.best ? 'best' : '' }, m.roc), React.createElement('td', null, m.pr), React.createElement('td', { style: { fontFamily: 'JetBrains Mono', fontSize: 12 } }, m.cv)); }))))
-  );
+  const colors = ['#06b6d4', '#8b5cf6', '#f59e0b'];
+  const rocConfig = { type: 'scatter', data: { datasets: D.models.map((m, i) => ({ label: m.name + ' (' + m.roc_auc.toFixed(3) + ')', data: m.roc, showLine: true, borderColor: colors[i], backgroundColor: colors[i], pointRadius: 0, borderWidth: 2 })).concat([{ label: 'Random guess', data: [{ x: 0, y: 0 }, { x: 1, y: 1 }], showLine: true, borderColor: '#475569', borderDash: [5, 5], pointRadius: 0, borderWidth: 1 }]) },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { x: { ...AX, min: 0, max: 1, title: { display: true, text: 'False positive rate', color: '#94a3b8' } }, y: { ...AX, min: 0, max: 1, title: { display: true, text: 'True positive rate', color: '#94a3b8' } } } } };
+  const cm = O.confusion;
+  return (<div className="chart-grid">
+    <div className="chart-card"><h3>ROC curves on the test set</h3><div className="chart-sub">{O.test_n} held-out customers, {O.test_churners} of whom churned</div><ChartBox config={rocConfig} height={320} /></div>
+    <div className="chart-card"><h3>Model comparison</h3><div className="chart-sub">Deployed: {O.selected_model}, chosen by {O.selected_by}</div>
+      <div className="table-wrap"><table className="model-table"><thead><tr><th>Model</th><th>Test ROC-AUC</th><th>Test PR-AUC</th><th>CV ROC-AUC</th><th>Top 20% finds</th></tr></thead>
+      <tbody>{D.models.map(m => <tr key={m.name}><td className={m.selected ? 'best' : ''}>{m.name}{m.selected ? ' (deployed)' : ''}</td><td>{m.roc_auc.toFixed(3)}</td><td>{m.pr_auc.toFixed(3)}</td><td>{m.cv_mean.toFixed(3)} ± {m.cv_std.toFixed(3)}</td><td>{m.top20_capture}%</td></tr>)}</tbody></table></div>
+      <h3 style={{ marginTop: 24 }}>Confusion matrix at a 0.5 threshold</h3>
+      <div className="chart-sub">With churn at {O.churn_rate}%, few customers pass 0.5, so recall is only {O.recall_at_half}%. Ranking customers by risk works better: the top 20% holds {O.top20_capture}% of churners.</div>
+      <div className="cm"><div></div><div className="h">Predicted stay</div><div className="h">Predicted churn</div>
+        <div className="h">Actually stayed</div><div className="c">{cm[0][0]}</div><div className="c">{cm[0][1]}</div>
+        <div className="h">Actually churned</div><div className="c">{cm[1][0]}</div><div className="c">{cm[1][1]}</div></div>
+    </div>
+  </div>);
 }
 
-ReactDOM.render(React.createElement(App), document.getElementById('root'));
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 </script>
 </body>
 </html>
