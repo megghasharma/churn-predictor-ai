@@ -4,11 +4,17 @@
 
 Predicts which customers of a UK car rental company are likely to leave, explains what drives the score, and suggests retention actions, using scikit-learn and the Anthropic Claude API.
 
-![Python](https://img.shields.io/badge/Python-3-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-red)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
-![Claude API](https://img.shields.io/badge/Claude_API-Insights-blueviolet)
-![Licence](https://img.shields.io/badge/Licence-MIT-green)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Claude API](https://img.shields.io/badge/Claude_API-D97757?style=flat-square&logo=anthropic&logoColor=white)
+![Data](https://img.shields.io/badge/Data-synthetic-64748b?style=flat-square)
+![Licence](https://img.shields.io/badge/Licence-MIT-2ea44f?style=flat-square)
+
+<p align="center">
+  <a href="https://megghasharma.github.io/churn-predictor-ai/"><img src="docs/images/dashboard-overview.png" alt="Dashboard overview: customers, churn rate, test ROC-AUC, churn rate by segment and the model's largest coefficients" width="900"></a>
+  <br><sub>The overview tab of the <a href="https://megghasharma.github.io/churn-predictor-ai/">live dashboard</a>. Every figure comes from the data and code in this repository.</sub>
+</p>
 
 ## Overview
 
@@ -16,6 +22,18 @@ Predicts which customers of a UK car rental company are likely to leave, explain
 - **Models:** logistic regression, random forest and gradient boosting, compared with 5-fold cross-validation and a held-out test set.
 - **Suggestions:** the Claude API turns a customer's profile, risk score and the dataset's segment churn rates into retention suggestions. Without an API key, simple rules do the same.
 - **App:** a Streamlit app with a dashboard, single-customer scoring, retention suggestions and model comparison.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Synthetic customers<br/>data/generate_data.py"] --> B["Feature engineering<br/>src/features.py"]
+    B --> C["Three models compared<br/>5-fold CV and held-out test"]
+    C --> D["Deployed model<br/>logistic regression"]
+    D --> E["Churn risk score<br/>for one customer"]
+    E --> F["Retention suggestions<br/>Claude API or rules"]
+    E --> G["Streamlit app and<br/>static dashboard"]
+```
 
 ## What the data shows
 
@@ -34,6 +52,10 @@ Overall churn is **17.2%** (429 of 2,500 customers).
 In the logistic regression, the largest standardised coefficients are tenure (longer tenure, lower risk), being aged 18 to 25, digital engagement, and number of complaints. These are associations in synthetic data, not measured effects of any action.
 
 ## Model performance
+
+<p align="center">
+  <img src="docs/images/model-performance.png" alt="ROC curves for the three models, model comparison table and confusion matrix" width="900">
+</p>
 
 Test figures are on a held-out 20% of customers (500, of whom 86 churned). The deployed model is the one with the best cross-validated ROC-AUC on the training split.
 
@@ -63,7 +85,8 @@ The model ranks customers by churn risk. It does not say which action would keep
 │   └── artifacts/              # Saved model, metrics, feature list, segment statistics
 ├── docs/
 │   ├── index.html              # Static dashboard (GitHub Pages)
-│   └── build_dashboard_data.py # Computes every figure shown on the dashboard
+│   ├── build_dashboard_data.py # Computes every figure shown on the dashboard
+│   └── images/                 # Screenshots used in this README
 ├── requirements.txt
 └── README.md
 ```
@@ -120,7 +143,7 @@ Example rule-based output for a 22-year-old customer with two complaints and low
 ## Author
 
 **Megha Sharma**, MSc Management (Business Analytics), Swansea University
-- [LinkedIn](https://linkedin.com/in/megha-sharma-6a47861a9)
+- [Portfolio](https://megghasharma.github.io) · [LinkedIn](https://www.linkedin.com/in/megha-sharma-6a47861a9/)
 
 ## Licence
 
