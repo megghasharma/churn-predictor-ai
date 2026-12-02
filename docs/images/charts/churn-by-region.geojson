@@ -1,0 +1,158 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "South East",
+    "customers": 348,
+    "churn_rate": "19.3%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.75,
+     51.3
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "North West",
+    "customers": 288,
+    "churn_rate": "19.1%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.65,
+     53.85
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "London",
+    "customers": 504,
+    "churn_rate": "18.5%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.13,
+     51.51
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "Wales",
+    "customers": 123,
+    "churn_rate": "17.1%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.7,
+     52.35
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "South West",
+    "customers": 279,
+    "churn_rate": "16.5%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.5,
+     50.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "Midlands",
+    "customers": 335,
+    "churn_rate": "16.4%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.7,
+     52.7
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "East Anglia",
+    "customers": 160,
+    "churn_rate": "16.2%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     1.0,
+     52.5
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "Scotland",
+    "customers": 241,
+    "churn_rate": "14.5%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.2,
+     56.6
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "region": "North East",
+    "customers": 222,
+    "churn_rate": "14.0%",
+    "marker-color": "#257de0",
+    "marker-size": "medium"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.75,
+     54.95
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 472" width="800" height="472" role="img" aria-label="Diverging bar chart of the ten largest logistic regression coefficients" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Diverging bar chart of the ten largest logistic regression coefficients</title>
+<style>
+.draw{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.4,0,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:left center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growl{transform-box:fill-box;transform-origin:right center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growy{transform-box:fill-box;transform-origin:center bottom;animation:growy .9s cubic-bezier(.4,0,.2,1) both}
+.fade{animation:fade .6s ease-out both}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out 2s infinite}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="0.5" y="0.5" width="799" height="471" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24.0" y="34.0" font-size="17" fill="#1f2328" font-weight="600" text-anchor="start">What moves the churn score</text>
+<text x="24.0" y="56.0" font-size="13" fill="#59636e" font-weight="400" text-anchor="start">Ten largest standardised coefficients of the deployed logistic regression</text>
+<text x="24.0" y="456.0" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">Source: src/artifacts/model.pkl. Associations in synthetic data, not effects of any action.</text>
+<rect x="24" y="76" width="14" height="10" rx="2" fill="#257de0"/>
+<text x="44.0" y="85.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="start">Lower churn risk</text>
+<rect x="183.2" y="76" width="14" height="10" rx="2" fill="#ec4647"/>
+<text x="203.2" y="85.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="start">Higher churn risk</text>
+<line x1="240.0" y1="104" x2="240.0" y2="408" stroke="#eaeef2"/>
+<text x="240.0" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">−1.00</text>
+<line x1="297.5" y1="104" x2="297.5" y2="408" stroke="#eaeef2"/>
+<text x="297.5" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">−0.75</text>
+<line x1="355.0" y1="104" x2="355.0" y2="408" stroke="#eaeef2"/>
+<text x="355.0" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">−0.50</text>
+<line x1="412.5" y1="104" x2="412.5" y2="408" stroke="#eaeef2"/>
+<text x="412.5" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">−0.25</text>
+<line x1="470.0" y1="104" x2="470.0" y2="408" stroke="#eaeef2"/>
+<text x="470.0" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">0</text>
+<line x1="527.5" y1="104" x2="527.5" y2="408" stroke="#eaeef2"/>
+<text x="527.5" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">+0.25</text>
+<line x1="585.0" y1="104" x2="585.0" y2="408" stroke="#eaeef2"/>
+<text x="585.0" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">+0.50</text>
+<line x1="642.5" y1="104" x2="642.5" y2="408" stroke="#eaeef2"/>
+<text x="642.5" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">+0.75</text>
+<line x1="700.0" y1="104" x2="700.0" y2="408" stroke="#eaeef2"/>
+<text x="700.0" y="426.0" font-size="11" fill="#59636e" font-weight="400" text-anchor="middle">+1.00</text>
+<text x="226.0" y="126.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Tenure (months)</text>
+<rect x="279.7" y="113" width="190.3" height="16" rx="3" fill="#257de0" class="growl" style="animation-delay:0.00s"/>
+<text x="271.7" y="125.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="end" class="fade" style="animation-delay:0.80s">−0.83</text>
+<text x="226.0" y="156.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Aged 18 to 25</text>
+<rect x="470.0" y="143" width="181.8" height="16" rx="3" fill="#ec4647" class="growx" style="animation-delay:0.06s"/>
+<text x="659.8" y="155.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="start" class="fade" style="animation-delay:0.86s">+0.79</text>
+<text x="226.0" y="186.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Digital engagement</text>
+<rect x="326.3" y="173" width="143.7" height="16" rx="3" fill="#257de0" class="growl" style="animation-delay:0.12s"/>
+<text x="318.3" y="185.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="end" class="fade" style="animation-delay:0.92s">−0.62</text>
+<text x="226.0" y="216.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Complaints, last 6 months</text>
+<rect x="470.0" y="203" width="136.9" height="16" rx="3" fill="#ec4647" class="growx" style="animation-delay:0.18s"/>
+<text x="614.9" y="215.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="start" class="fade" style="animation-delay:0.98s">+0.60</text>
+<text x="226.0" y="246.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Loyalty member</text>
+<rect x="393.0" y="233" width="77.0" height="16" rx="3" fill="#257de0" class="growl" style="animation-delay:0.24s"/>
+<text x="385.0" y="245.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.04s">−0.33</text>
+<text x="226.0" y="276.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Average satisfaction</text>
+<rect x="393.5" y="263" width="76.5" height="16" rx="3" fill="#257de0" class="growl" style="animation-delay:0.30s"/>
+<text x="385.5" y="275.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.10s">−0.33</text>
+<text x="226.0" y="306.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Pricing satisfaction</text>
+<rect x="403.0" y="293" width="67.0" height="16" rx="3" fill="#257de0" class="growl" style="animation-delay:0.36s"/>
+<text x="395.0" y="305.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.16s">−0.29</text>
+<text x="226.0" y="336.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Service satisfaction</text>
+<rect x="428.2" y="323" width="41.8" height="16" rx="3" fill="#257de0" class="growl" style="animation-delay:0.42s"/>
+<text x="420.2" y="335.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.22s">−0.18</text>
+<text x="226.0" y="366.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">NPS score</text>
+<rect x="440.0" y="353" width="30.0" height="16" rx="3" fill="#257de0" class="growl" style="animation-delay:0.48s"/>
+<text x="432.0" y="365.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.28s">−0.13</text>
+<text x="226.0" y="396.0" font-size="12.5" fill="#1f2328" font-weight="400" text-anchor="end">Age</text>
+<rect x="470.0" y="383" width="25.2" height="16" rx="3" fill="#ec4647" class="growx" style="animation-delay:0.54s"/>
+<text x="503.2" y="395.5" font-size="11.5" fill="#1f2328" font-weight="600" text-anchor="start" class="fade" style="animation-delay:1.34s">+0.11</text>
+<line x1="470" y1="104" x2="470" y2="408" stroke="#afb8c1" stroke-width="1.5"/>
+</svg>
