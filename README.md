@@ -21,6 +21,13 @@
 
 Predicts which customers of a UK car rental company are likely to leave, explains what drives the score, and suggests retention actions, using scikit-learn and the Anthropic Claude API.
 
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.svg">
+  <img src="docs/images/cover-light.svg" alt="Illustration: customers of a car rental company, one walking away, feed a churn model; a dashboard dial shows churn risk and a suggested retention action." width="760">
+</picture>
+</p>
+
 ## <img src="docs/images/icons/play.svg" width="26" height="26" align="absmiddle" alt=""> Demo
 
 <p align="center">
