@@ -235,6 +235,13 @@
 <div id="root"></div>
 
 <script type="text/babel">
+// Icons from Lucide (https://lucide.dev), ISC License.
+const ICONS = {"user-minus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><circle cx=\"9\" cy=\"7\" r=\"4\" /><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\" />"};
+function Icon({ name, size = 20 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block' }}
+    dangerouslySetInnerHTML={{ __html: ICONS[name] }} />;
+}
 const { useState, useEffect, useRef } = React;
 const D = window.DASHBOARD_DATA;
 const O = D.overview;
@@ -259,7 +266,7 @@ function App() {
     <div className="dashboard">
       <div className="header">
         <div className="header-top">
-          <div className="header-icon">🔮</div>
+          <div className="header-icon" style={{ color: "#fff" }}><Icon name="user-minus" size={24} /></div>
           <h1>Churn Predictor <span className="header-badge">Synthetic data</span></h1>
         </div>
         <p>Logistic regression churn model (test ROC-AUC {O.test_roc_auc}) with retention suggestions, on 2,500 synthetic UK car rental customers</p>
